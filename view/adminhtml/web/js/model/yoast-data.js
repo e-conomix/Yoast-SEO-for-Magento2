@@ -81,7 +81,18 @@ define([
                         }.bind(this, key, field));
 
                         this[key].subscribe(function (key, field) {
-                            field.value(this[key]());
+                            var value = this[key]();
+
+                            if (field.value() === value) {
+                                return;
+                            }
+                            // The native field and its "Use Default Value" checkbox are hidden by Yoast.
+                            // In a store view an edit from the snippet editor must untick it, or Magento
+                            // drops the value on save.
+                            if (field.hasService() && field.isUseDefault()) {
+                                field.isUseDefault(false);
+                            }
+                            field.value(value);
                         }.bind(this, key, field));
 
                     }.bind(this, key))
